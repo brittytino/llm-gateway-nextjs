@@ -2,11 +2,12 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { createApiKey } from "@/lib/apiKey";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ConnectFlow } from "@/components/connect-flow";
 import { CheckCircle2 } from "lucide-react";
+
+export const runtime = "nodejs";
 
 export default async function ConnectPage() {
   const session = await auth();
@@ -15,22 +16,19 @@ export default async function ConnectPage() {
     redirect("/login?callbackUrl=/connect");
   }
 
-  const existingKey = await db.apiKey.findUnique({
-    where: { userId: session.user.id },
-  });
+  let hasExistingKey = false;
+  let flowError: string | null = null;
 
-  let rawKey: string | null = null;
-
-  if (!existingKey) {
-    const { rawKey: newKey, keyHash } = createApiKey();
-    rawKey = newKey;
-
-    await db.apiKey.create({
-      data: {
-        userId: session.user.id,
-        keyHash,
-      },
+  try {
+    const existingKey = await db.apiKey.findUnique({
+      where: { userId: session.user.id },
+      select: { id: true },
     });
+
+    hasExistingKey = Boolean(existingKey);
+  } catch (error) {
+    console.error("[connect] failed to load API key state:", error);
+    flowError = "We could not load your current key state. You can still generate a new key below.";
   }
 
   return (
@@ -46,7 +44,7 @@ export default async function ConnectPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <ConnectFlow existingKey={Boolean(existingKey)} newRawKey={rawKey} />
+          <ConnectFlow existingKey={hasExistingKey} initialError={flowError} />
 
           <div className="flex flex-col gap-3 pt-4 border-t border-[#1C1C1E]">
             <Link href="/dashboard" className="w-full">

@@ -23,7 +23,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       try {
         const existingUser = await db.user.findUnique({ where: { githubId } });
         let currentUserId = existingUser?.id;
-        let isNewUser = false;
 
         if (!existingUser) {
           try {
@@ -37,7 +36,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             });
 
             currentUserId = createdUser.id;
-            isNewUser = true;
 
             const { keyHash } = createApiKey();
             await db.apiKey.create({
@@ -81,19 +79,63 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }
         }
 
+        if (currentUserId) {
+          // Persist DB identity into the NextAuth user object so jwt callback can store it.
+          user.id = currentUserId;
+        }
+
         return true;
       } catch (error) {
         console.error("SignIn error:", error);
         return false;
       }
     },
-    jwt({ token, user, trigger, session }) {
-      if (user) {
-        token.id = user.id;
-      }
+    async jwt({ token, user, profile, trigger, session }) {
       if (trigger === "update" && session) {
         token = { ...token, ...session };
       }
+
+      if (profile?.id) {
+        token.githubId = profile.id.toString();
+      }
+
+      if (user?.id) {
+        token.id = user.id;
+      }
+
+      // Normalize token.id to Prisma User.id. Provider identifiers can differ.
+      if (!token.id) {
+        const githubIdFromToken =
+          typeof token.githubId === "string" ? token.githubId : undefined;
+        const githubIdFromSub = typeof token.sub === "string" ? token.sub : undefined;
+        const githubId = githubIdFromToken ?? githubIdFromSub;
+
+        if (githubId) {
+          const dbUser = await db.user.findUnique({
+            where: { githubId },
+            select: { id: true },
+          });
+
+          if (dbUser?.id) {
+            token.id = dbUser.id;
+            token.githubId = githubId;
+            return token;
+          }
+        }
+
+        if (token.email) {
+          const dbUser = await db.user.findFirst({
+            where: { email: token.email },
+            select: { id: true, githubId: true },
+          });
+
+          if (dbUser?.id) {
+            token.id = dbUser.id;
+            token.githubId = dbUser.githubId;
+          }
+        }
+      }
+
       return token;
     },
     session({ session, token }) {

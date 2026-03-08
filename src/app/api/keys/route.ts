@@ -40,6 +40,18 @@ export async function POST(request: Request) {
   }
 
   try {
+    const userExists = await db.user.findUnique({
+      where: { id: session.user.id },
+      select: { id: true },
+    });
+
+    if (!userExists) {
+      return NextResponse.json(
+        { error: "Session out of sync. Please sign out and sign in again." },
+        { status: 401 },
+      );
+    }
+
     const { rawKey, keyHash } = createApiKey();
 
     await db.apiKey.upsert({
@@ -50,7 +62,6 @@ export async function POST(request: Request) {
       },
       update: {
         keyHash,
-        requests: 0,
       },
     });
 
