@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" fill="none">
+  <rect width="1200" height="700" fill="#0B0B0C"/>
+  <rect x="60" y="70" width="1080" height="560" rx="16" stroke="#1C1C1E" fill="#111111"/>
+  <text x="90" y="120" fill="#EAEAEA" font-size="28" font-family="JetBrains Mono, monospace">Feature Flow Trace</text>
+  <circle cx="170" cy="260" r="44" fill="#0F0F10" stroke="#1C1C1E"/><text x="142" y="268" fill="#EAEAEA" font-size="14" font-family="Inter, sans-serif">Login UI</text>
+  <circle cx="400" cy="260" r="44" fill="#0F0F10" stroke="#1C1C1E"/><text x="370" y="268" fill="#EAEAEA" font-size="14" font-family="Inter, sans-serif">Auth API</text>
+  <circle cx="630" cy="260" r="44" fill="#0F0F10" stroke="#1C1C1E"/><text x="592" y="268" fill="#EAEAEA" font-size="14" font-family="Inter, sans-serif">Session</text>
+  <circle cx="860" cy="260" r="44" fill="#0F0F10" stroke="#1C1C1E"/><text x="824" y="268" fill="#EAEAEA" font-size="14" font-family="Inter, sans-serif">Gateway</text>
+  <circle cx="1030" cy="420" r="44" fill="#0F0F10" stroke="#1C1C1E"/><text x="995" y="428" fill="#EAEAEA" font-size="14" font-family="Inter, sans-serif">OpenRouter</text>
+  <path d="M214 260H356M444 260H586M674 260H816M894 286L996 394" stroke="#EAEAEA" stroke-width="2"/>
+</svg>

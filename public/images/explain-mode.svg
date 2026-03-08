@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" fill="none">
+  <rect width="1200" height="700" fill="#0B0B0C"/>
+  <rect x="60" y="70" width="1080" height="560" rx="16" stroke="#1C1C1E" fill="#111111"/>
+  <text x="90" y="120" fill="#EAEAEA" font-size="28" font-family="JetBrains Mono, monospace">Explain Mode</text>
+  <rect x="100" y="170" width="470" height="420" rx="12" fill="#0F0F10" stroke="#1C1C1E"/>
+  <rect x="630" y="170" width="470" height="420" rx="12" fill="#0F0F10" stroke="#1C1C1E"/>
+  <text x="130" y="210" fill="#EAEAEA" font-size="16" font-family="JetBrains Mono, monospace">function calculateRisk(files) { ... }</text>
+  <text x="130" y="250" fill="#A8A8AA" font-size="14" font-family="JetBrains Mono, monospace">- parseImports()</text>
+  <text x="130" y="280" fill="#A8A8AA" font-size="14" font-family="JetBrains Mono, monospace">- scoreComplexity()</text>
+  <text x="130" y="310" fill="#A8A8AA" font-size="14" font-family="JetBrains Mono, monospace">- return report</text>
+  <text x="660" y="210" fill="#EAEAEA" font-size="16" font-family="Inter, sans-serif">Plain-English Explanation</text>
+  <text x="660" y="250" fill="#A8A8AA" font-size="14" font-family="Inter, sans-serif">This function computes repository risk by</text>
+  <text x="660" y="274" fill="#A8A8AA" font-size="14" font-family="Inter, sans-serif">analyzing dependencies and complexity metrics.</text>
+  <text x="660" y="320" fill="#EAEAEA" font-size="16" font-family="Inter, sans-serif">Potential Issues</text>
+  <text x="660" y="350" fill="#A8A8AA" font-size="14" font-family="Inter, sans-serif">- Missing null checks in parse pipeline</text>
+  <text x="660" y="376" fill="#A8A8AA" font-size="14" font-family="Inter, sans-serif">- Consider batching IO for performance</text>
+</svg>
