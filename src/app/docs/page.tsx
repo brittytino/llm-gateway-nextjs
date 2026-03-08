@@ -135,6 +135,9 @@ export default function DocsPage() {
               </li>
             </ol>
             <p>
+              If your extension uses a different extension ID, append <Code>?extensionId=publisher.extension</Code> to the connect URL so the browser opens the correct VS Code protocol target.
+            </p>
+            <p>
               Alternatively, visit the{" "}
               <Link href="/connect" className="text-[#A1A1AA] underline underline-offset-4 hover:text-[#FAFAFA]">
                 /connect
