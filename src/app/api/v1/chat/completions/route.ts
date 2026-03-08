@@ -79,11 +79,32 @@ export async function POST(request: Request) {
   let upstreamResponse: Response;
   try {
     upstreamResponse = await forwardToOpenRouter(upstreamPayload);
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      return NextResponse.json(
+        { error: "Upstream request timed out" },
+        { status: 504 },
+      );
+    }
+    
+    // Log internal error but return generic message
+    console.error("Upstream error:", error);
     return NextResponse.json(
-      { error: "Failed to connect to upstream model provider" },
+      { error: "Service unavailable" },
       { status: 502 },
     );
+  }
+
+  if (!upstreamResponse.ok) {
+     const errorBody = await upstreamResponse.text().catch(() => "Unknown error");
+     console.error("Upstream error response:", upstreamResponse.status, errorBody);
+     
+     // Map upstream errors to generic errors to hide provider details
+     if (upstreamResponse.status === 429) {
+       return NextResponse.json({ error: "System is busy, please try again later" }, { status: 429 });
+     }
+     
+     return NextResponse.json({ error: "Upstream service error" }, { status: 502 });
   }
 
   const latency = Date.now() - startTime;
@@ -151,7 +172,8 @@ export async function POST(request: Request) {
         data: {
           userId: apiKey.userId,
           model: ZERLY_MODEL,
-          tokens: usage,
+          tokens: usage ?? null,
+          latency: latency,
         },
       })
       .catch(() => null),

@@ -64,6 +64,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         if (currentUserId) {
+          // Ensure API key exists for returning users
           const existingApiKey = await db.apiKey.findUnique({
             where: { userId: currentUserId },
             select: { id: true },
@@ -77,40 +78,28 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 keyHash,
               },
             });
-            isNewUser = true;
           }
         }
 
-        return isNewUser ? "/onboarding" : true;
-      } catch {
+        return true;
+      } catch (error) {
+        console.error("SignIn error:", error);
         return false;
       }
     },
-    async jwt({ token, profile }) {
-      if (profile?.id) {
-        token.githubId = profile.id.toString();
+    jwt({ token, user, trigger, session }) {
+      if (user) {
+        token.id = user.id;
       }
-
-      if (!token.sub && typeof token.githubId === "string") {
-        const dbUser = await db.user.findUnique({
-          where: { githubId: token.githubId },
-          select: { id: true },
-        });
-
-        if (dbUser) token.sub = dbUser.id;
+      if (trigger === "update" && session) {
+        token = { ...token, ...session };
       }
-
       return token;
     },
-    async session({ session, token }) {
-      if (session.user && token.sub) {
-        session.user.id = token.sub;
+    session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string;
       }
-
-      if (session.user && typeof token.githubId === "string") {
-        session.user.githubId = token.githubId;
-      }
-
       return session;
     },
   },
