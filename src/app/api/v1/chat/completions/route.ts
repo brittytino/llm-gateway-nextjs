@@ -6,12 +6,24 @@ import { applyRateLimit } from "@/lib/rateLimit";
 import { forwardToOpenRouter } from "@/lib/openrouter";
 
 export const runtime = "nodejs";
-const ZERLY_MODEL = "zerly/zerlino-32b";
+
+/** Public model name shown to clients — real upstream models are never exposed. */
+const PUBLIC_MODEL = "zerly/zerlino-32b";
 
 const bodySchema = z.object({
   model: z.string().optional(),
   messages: z.array(z.record(z.string(), z.any())).min(1),
 });
+
+/**
+ * Replace every occurrence of the real upstream model name with the public
+ * model name so OpenRouter internals are never leaked to callers.
+ */
+function maskModel(text: string, realModel: string): string {
+  // Only replace if it differs (avoids no-op work on already-correct labels)
+  if (!realModel || realModel === PUBLIC_MODEL) return text;
+  return text.split(realModel).join(PUBLIC_MODEL);
+}
 
 export async function POST(request: Request) {
   const token = extractBearerToken(request.headers.get("authorization"));
@@ -71,70 +83,64 @@ export async function POST(request: Request) {
 
   const startTime = Date.now();
 
-  const upstreamPayload = {
-    ...(payload as Record<string, unknown>),
-    model: ZERLY_MODEL,
-  };
+  // Strip caller-supplied model — upstream selection is handled internally
+  const { model: _ignored, ...restPayload } = payload as Record<string, unknown>;
+  void _ignored;
 
   let upstreamResponse: Response;
+  let usedModel: string;
+
   try {
-    upstreamResponse = await forwardToOpenRouter(upstreamPayload);
+    ({ response: upstreamResponse, usedModel } = await forwardToOpenRouter(
+      restPayload as Parameters<typeof forwardToOpenRouter>[0],
+    ));
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
-      return NextResponse.json(
-        { error: "Upstream request timed out" },
-        { status: 504 },
-      );
+      return NextResponse.json({ error: "Upstream request timed out" }, { status: 504 });
     }
-    
-    // Log internal error but return generic message
-    console.error("Upstream error:", error);
-    return NextResponse.json(
-      { error: "Service unavailable" },
-      { status: 502 },
-    );
+    console.error("[route] All upstream models failed:", error);
+    return NextResponse.json({ error: "Service unavailable" }, { status: 502 });
   }
 
   if (!upstreamResponse.ok) {
-     const errorBody = await upstreamResponse.text().catch(() => "Unknown error");
-     console.error("Upstream error response:", upstreamResponse.status, errorBody);
-     
-     // Map upstream errors to generic errors to hide provider details
-     if (upstreamResponse.status === 429) {
-       return NextResponse.json({ error: "System is busy, please try again later" }, { status: 429 });
-     }
-     
-     return NextResponse.json({ error: "Upstream service error" }, { status: 502 });
+    const errorBody = await upstreamResponse.text().catch(() => "");
+    console.error("[route] Upstream error", upstreamResponse.status, errorBody);
+
+    if (upstreamResponse.status === 429) {
+      return NextResponse.json(
+        { error: "System is busy, please try again later" },
+        { status: 429 },
+      );
+    }
+    return NextResponse.json({ error: "Upstream service error" }, { status: 502 });
   }
 
   const latency = Date.now() - startTime;
   const isStreaming = Boolean((payload as { stream?: boolean })?.stream);
 
   if (isStreaming) {
+    // Async fire-and-forget for usage tracking
     void Promise.all([
       db.apiKey
-        .update({
-          where: { keyHash },
-          data: {
-            requests: {
-              increment: 1,
-            },
-          },
-        })
+        .update({ where: { keyHash }, data: { requests: { increment: 1 } } })
         .catch(() => null),
       db.requestLog
-        .create({
-          data: {
-            userId: apiKey.userId,
-            model: ZERLY_MODEL,
-            tokens: null,
-            latency,
-          },
-        })
+        .create({ data: { userId: apiKey.userId, model: PUBLIC_MODEL, tokens: null, latency } })
         .catch(() => null),
     ]);
 
-    return new NextResponse(upstreamResponse.body, {
+    // Stream through a TransformStream that replaces the real model name in SSE chunks
+    const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        const text = new TextDecoder().decode(chunk);
+        const masked = maskModel(text, usedModel);
+        controller.enqueue(new TextEncoder().encode(masked));
+      },
+    });
+
+    void upstreamResponse.body?.pipeTo(writable).catch(() => null);
+
+    return new NextResponse(readable, {
       status: upstreamResponse.status,
       headers: {
         "Content-Type":
@@ -145,12 +151,14 @@ export async function POST(request: Request) {
     });
   }
 
-  const responseBody = await upstreamResponse.text();
+  // Non-streaming: parse, replace model field, re-serialize
+  const rawBody = await upstreamResponse.text();
+  const maskedBody = maskModel(rawBody, usedModel);
 
   const usage = (() => {
     try {
-      const parsedBody = JSON.parse(responseBody) as { usage?: { total_tokens?: number } };
-      return parsedBody.usage?.total_tokens;
+      const parsed = JSON.parse(maskedBody) as { usage?: { total_tokens?: number } };
+      return parsed.usage?.total_tokens;
     } catch {
       return undefined;
     }
@@ -158,28 +166,21 @@ export async function POST(request: Request) {
 
   await Promise.all([
     db.apiKey
-      .update({
-        where: { keyHash },
-        data: {
-          requests: {
-            increment: 1,
-          },
-        },
-      })
+      .update({ where: { keyHash }, data: { requests: { increment: 1 } } })
       .catch(() => null),
     db.requestLog
       .create({
         data: {
           userId: apiKey.userId,
-          model: ZERLY_MODEL,
+          model: PUBLIC_MODEL,
           tokens: usage ?? null,
-          latency: latency,
+          latency,
         },
       })
       .catch(() => null),
   ]);
 
-  return new NextResponse(responseBody, {
+  return new NextResponse(maskedBody, {
     status: upstreamResponse.status,
     headers: {
       "Content-Type": upstreamResponse.headers.get("content-type") ?? "application/json",
@@ -188,3 +189,4 @@ export async function POST(request: Request) {
     },
   });
 }
+

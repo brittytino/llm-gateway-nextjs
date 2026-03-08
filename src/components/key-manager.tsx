@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Copy } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { CheckCircle2, Copy, RefreshCw } from "lucide-react";
 
 type KeyManagerProps = {
   maskedKey: string;
@@ -28,9 +26,7 @@ export function KeyManager({ maskedKey }: KeyManagerProps) {
     try {
       const response = await fetch("/api/keys", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "rotate" }),
       });
 
@@ -48,38 +44,51 @@ export function KeyManager({ maskedKey }: KeyManagerProps) {
     }
   };
 
-    const isMasked = displayKey.includes("*");
+  const isMasked = displayKey.includes("*") || displayKey.startsWith("No key");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <Input
-          value={displayKey}
-          readOnly
-          className="font-mono text-sm"
-        />
-        <Button
-          variant="outline"
-          size="icon"
+        <div className="relative flex-1">
+          <input
+            value={displayKey}
+            readOnly
+            className="w-full rounded-lg border border-[#1A1A1D] bg-[#0A0A0C] px-3 py-2.5 font-mono text-xs text-[#A1A1AA] outline-none focus:border-[#2A2A2E]"
+          />
+        </div>
+        <button
           onClick={onCopy}
           disabled={isMasked}
           title={isMasked ? "Regenerate key to copy" : "Copy API Key"}
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1A1A1D] bg-[#0A0A0C] text-[#52525B] transition-colors hover:border-[#2A2A2E] hover:text-[#A1A1AA] disabled:pointer-events-none disabled:opacity-40"
         >
-          {copied ? <CheckCircle2 size={16} /> : <Copy size={16} />}
-        </Button>
+          {copied ? <CheckCircle2 size={14} className="text-green-500" /> : <Copy size={14} />}
+        </button>
       </div>
 
-      <div className="flex justify-end">
-        <Button
-          variant="destructive"
+      {error && (
+        <p className="text-xs text-red-400">{error}</p>
+      )}
+
+      <div className="flex items-center justify-between">
+        {isMasked && !displayKey.startsWith("No key") && (
+          <p className="text-xs text-[#3F3F46]">Regenerate to reveal and copy</p>
+        )}
+        {displayKey.startsWith("No key") && (
+          <p className="text-xs text-[#3F3F46]">No key yet — click Regenerate to create one</p>
+        )}
+        {!isMasked && (
+          <p className="text-xs text-[#3F3F46]">Copy now — key won&apos;t be shown again</p>
+        )}
+        <button
           onClick={onRotate}
           disabled={loading}
-          className="bg-red-900/20 text-red-500 hover:bg-red-900/40 border border-red-900/50"
+          className="ml-auto flex items-center gap-1.5 rounded-lg border border-[#1A1A1D] bg-[#0A0A0C] px-3 py-1.5 text-xs text-[#71717A] transition-colors hover:border-[#2A2A2E] hover:text-[#A1A1AA] disabled:pointer-events-none disabled:opacity-50"
         >
-          {loading ? "Regenerating..." : "Regenerate Key"}
-        </Button>
+          <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
+          {loading ? "Regenerating…" : "Regenerate Key"}
+        </button>
       </div>
-      {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
   );
 }

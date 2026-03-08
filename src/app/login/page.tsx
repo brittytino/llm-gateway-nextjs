@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { GitHubSignInButton } from "@/components/github-signin-button";
 
 const AUTH_ERROR_COPY: Record<string, string> = {
@@ -30,35 +29,47 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const errorMessage = errorCode ? AUTH_ERROR_COPY[errorCode] ?? AUTH_ERROR_COPY.Default : null;
 
   return (
-    <main className="container-page flex min-h-[calc(100vh-4rem)] items-center justify-center py-12">
-      <Card className="w-full max-w-lg">
-        <CardHeader>
-          <CardTitle>Sign in</CardTitle>
-          <CardDescription>
-            Authenticate with GitHub to receive your personal Zerly API key.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {errorMessage ? (
-            <div className="rounded-lg border border-[#2A2A2D] bg-[#141416] p-3 text-xs text-[#CFCFD2]">
-              <p className="font-medium text-[#EAEAEA]">Authentication issue</p>
-              <p className="mt-1">{errorMessage}</p>
-              <p className="mt-2 text-[#A3A3A6]">
-                Verify GitHub OAuth callback URL is set to:
+    <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
+      <div className="w-full max-w-sm">
+        {/* Logo mark */}
+        <div className="mb-8 text-center">
+          <span className="text-2xl font-bold tracking-tight text-[#FAFAFA]">Zerly</span>
+          <p className="mt-2 text-sm text-[#52525B]">Developer Platform</p>
+        </div>
+
+        <div className="rounded-2xl border border-[#1A1A1D] bg-[#0E0E10] p-6">
+          <h1 className="mb-1 text-base font-semibold text-[#FAFAFA]">Sign in to continue</h1>
+          <p className="mb-6 text-sm text-[#52525B]">
+            Authenticate with GitHub to receive your personal API key.
+          </p>
+
+          {errorMessage && (
+            <div className="mb-4 rounded-xl border border-red-900/40 bg-red-950/20 p-3">
+              <p className="text-xs font-medium text-red-400">Authentication error</p>
+              <p className="mt-0.5 text-xs text-red-400/70">{errorMessage}</p>
+              <p className="mt-2 text-xs text-[#3F3F46]">
+                Ensure the GitHub OAuth callback URL is set to:
                 <br />
-                <code>https://zerly.tinobritty.me/api/auth/callback/github</code>
+                <code className="font-mono text-[#52525B]">
+                  https://zerly.tinobritty.me/api/auth/callback/github
+                </code>
               </p>
             </div>
-          ) : null}
+          )}
+
           <GitHubSignInButton />
-          <p className="text-xs text-[#9C9C9F]">
+
+          <p className="mt-4 text-xs text-[#3F3F46]">
             By continuing, you agree to use this gateway responsibly and within rate limits.
           </p>
-          <Link href="/" className="text-xs text-[#C6C6C8] underline-offset-4 hover:underline">
-            Return to landing page
+        </div>
+
+        <p className="mt-6 text-center text-xs text-[#3F3F46]">
+          <Link href="/" className="hover:text-[#71717A]">
+            ← Back to homepage
           </Link>
-        </CardContent>
-      </Card>
+        </p>
+      </div>
     </main>
   );
 }

@@ -1,191 +1,237 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Boxes, Code2, Github, LayoutTemplate, Map, Radar, Route, ShieldCheck, Sparkles, TerminalSquare } from "lucide-react";
+import {
+  ArrowRight,
+  Boxes,
+  Code2,
+  Github,
+  LayoutTemplate,
+  Map,
+  Radar,
+  Route,
+  ShieldCheck,
+  Sparkles,
+  TerminalSquare,
+  Zap,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-const fadeIn = {
-  initial: { opacity: 0, y: 16 },
+const fadeUp = {
+  initial: { opacity: 0, y: 20 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.3 },
-  transition: { duration: 0.45 },
+  viewport: { once: true, amount: 0.2 },
+  transition: { duration: 0.5 },
 };
+
+const FEATURES = [
+  {
+    icon: LayoutTemplate,
+    title: "Codebase Intelligence",
+    desc: "Scans files, imports, dependencies, and frameworks to build instant deep context.",
+  },
+  {
+    icon: Map,
+    title: "Architecture Maps",
+    desc: "Mermaid-based diagrams reveal Frontend, API, Services, and Database layers at a glance.",
+  },
+  {
+    icon: Route,
+    title: "Feature Flow Explorer",
+    desc: 'Ask "How does login work?" and trace execution across files with natural language.',
+  },
+  {
+    icon: Radar,
+    title: "Risk Scanner",
+    desc: "Detect fragile modules early using complexity, file size, and dependency density.",
+  },
+  {
+    icon: Sparkles,
+    title: "AI Code Explanation",
+    desc: "Convert selected code into plain-English reasoning with bug and optimization hints.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Learning Mode",
+    desc: "Structured onboarding roadmaps help developers learn unfamiliar repositories faster.",
+  },
+];
+
+const STATS = [
+  { label: "Model Parameters", value: "32B" },
+  { label: "Requests / minute", value: "20" },
+  { label: "Requests / day", value: "1,000" },
+  { label: "Avg. Response", value: "< 2s" },
+];
+
+const EDITORS = [
+  { icon: Code2, label: "VS Code" },
+  { icon: Boxes, label: "Cursor" },
+  { icon: Radar, label: "Windsurf" },
+  { icon: LayoutTemplate, label: "VSCodium" },
+];
 
 export default function Home() {
   return (
-    <main className="pb-20">
-      <section className="container-page flex min-h-[calc(100vh-4rem)] items-center pt-14 sm:pt-20" id="product">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
-          <p className="mb-4 text-sm uppercase tracking-[0.2em] text-[#B4B4B6]">Zerly AI</p>
-          <h1 className="max-w-4xl text-4xl font-semibold leading-tight sm:text-6xl">AI-Powered Code Intelligence</h1>
-          <p className="mt-4 max-w-2xl text-lg text-[#B8B8BA]">
-            Understand any codebase instantly.
-          </p>
-          <p className="mt-3 max-w-2xl text-sm text-[#9D9D9F]">
-            Zerly scans your repository and reveals architecture, feature flows, and risky modules in seconds.
-          </p>
-          <p className="mt-2 max-w-2xl text-sm text-[#CFCFD1]">Powered by the Zerlino 32B model.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="https://marketplace.visualstudio.com/" target="_blank" rel="noreferrer">
-              <Button size="lg" className="gap-2">
-                Install Extension
-              </Button>
-            </a>
-            <Link href="/login">
-              <Button size="lg" variant="outline" className="gap-2">
-                Get API Key
-                <ArrowRight size={16} />
-              </Button>
-            </Link>
-            <Link href="/docs">
-              <Button size="lg" variant="ghost">
-                View Documentation
-              </Button>
-            </Link>
-            <a href="https://github.com/brittytino/zerly" target="_blank" rel="noreferrer">
-              <Button size="lg" variant="ghost" className="gap-2">
-                <Github size={16} />
-                GitHub
-              </Button>
-            </a>
+    <main className="overflow-hidden pb-24">
+      {/* Hero */}
+      <section className="relative" id="product">
+        {/* Background gradient */}
+        <div className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute left-1/2 top-0 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-b from-white/[0.03] to-transparent blur-3xl" />
+        </div>
+
+        <div className="container-page flex min-h-[calc(100vh-4rem)] flex-col justify-center pt-20 pb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55 }}
+            className="max-w-4xl"
+          >
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#1E1E21] bg-[#111113] px-3 py-1.5 text-xs text-[#71717A]">
+              <Zap size={11} className="text-white" />
+              Powered by Zerlino 32B
+            </div>
+
+            <h1 className="text-5xl font-bold leading-[1.1] tracking-tight text-[#FAFAFA] sm:text-7xl">
+              AI-powered code
+              <br />
+              <span className="text-[#71717A]">intelligence layer</span>
+            </h1>
+
+            <p className="mt-6 max-w-xl text-base text-[#71717A] sm:text-lg">
+              Understand any codebase instantly. Zerly scans your repository and reveals
+              architecture, feature flows, and risky modules in seconds.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a href="https://marketplace.visualstudio.com/" target="_blank" rel="noreferrer">
+                <Button size="lg" className="h-11 gap-2 rounded-lg bg-white px-6 text-sm font-semibold text-black hover:bg-zinc-100">
+                  Install Extension
+                  <ArrowRight size={15} />
+                </Button>
+              </a>
+              <Link href="/login">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="h-11 gap-2 rounded-lg border-[#1E1E21] px-6 text-sm text-[#A1A1AA] hover:border-[#2E2E31] hover:bg-[#111113] hover:text-[#FAFAFA]"
+                >
+                  Get API Key
+                </Button>
+              </Link>
+              <Link href="/docs">
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  className="h-11 px-6 text-sm text-[#52525B] hover:text-[#A1A1AA]"
+                >
+                  View Docs
+                </Button>
+              </Link>
+              <a href="https://github.com/brittytino/zerly" target="_blank" rel="noreferrer">
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  className="h-11 gap-2 px-6 text-sm text-[#52525B] hover:text-[#A1A1AA]"
+                >
+                  <Github size={15} />
+                  GitHub
+                </Button>
+              </a>
+            </div>
+          </motion.div>
+
+          {/* Stats row */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.2 }}
+            className="mt-16 flex flex-wrap gap-px overflow-hidden rounded-xl border border-[#1A1A1D]"
+          >
+            {STATS.map((s) => (
+              <div
+                key={s.label}
+                className="flex flex-1 basis-40 flex-col gap-0.5 bg-[#0E0E10] px-5 py-4"
+              >
+                <span className="text-2xl font-bold tracking-tight text-[#FAFAFA]">{s.value}</span>
+                <span className="text-xs text-[#52525B]">{s.label}</span>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Feature Grid */}
+      <section className="container-page" id="features">
+        <motion.div {...fadeUp} className="mb-8">
+          <p className="mb-2 text-xs uppercase tracking-[0.15em] text-[#52525B]">Capabilities</p>
+          <h2 className="text-3xl font-bold tracking-tight text-[#FAFAFA]">
+            Everything you need to understand code
+          </h2>
+        </motion.div>
+
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {FEATURES.map((f, i) => (
+            <motion.div
+              key={f.title}
+              {...fadeUp}
+              transition={{ duration: 0.45, delay: i * 0.06 }}
+            >
+              <div className="group rounded-xl border border-[#1A1A1D] bg-[#0E0E10] p-5 transition-colors hover:border-[#2A2A2E] hover:bg-[#111113]">
+                <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg border border-[#1A1A1D] bg-[#161618]">
+                  <f.icon size={15} className="text-[#71717A]" />
+                </div>
+                <h3 className="mb-1.5 text-sm font-semibold text-[#FAFAFA]">{f.title}</h3>
+                <p className="text-sm leading-relaxed text-[#52525B]">{f.desc}</p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* Compatible editors */}
+      <section className="container-page mt-14">
+        <motion.div {...fadeUp}>
+          <div className="rounded-xl border border-[#1A1A1D] bg-[#0E0E10] p-6">
+            <p className="mb-4 text-sm font-medium text-[#FAFAFA]">Where Zerly Works</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {EDITORS.map((editor) => (
+                <div
+                  key={editor.label}
+                  className="flex items-center gap-2.5 rounded-lg border border-[#1A1A1D] bg-[#0A0A0C] px-3 py-2.5 text-sm text-[#71717A]"
+                >
+                  <editor.icon size={14} />
+                  {editor.label}
+                </div>
+              ))}
+            </div>
           </div>
         </motion.div>
       </section>
 
-      <section className="container-page mt-4 grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Architecture Map Preview</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Image src="/images/architecture-map.svg" alt="Architecture map example" width={1200} height={700} className="h-auto w-full rounded-lg border border-[#1C1C1E]" />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Feature Flow Trace Preview</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Image src="/images/feature-flow.svg" alt="Feature flow tracing example" width={1200} height={700} className="h-auto w-full rounded-lg border border-[#1C1C1E]" />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Explain Mode Preview</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Image src="/images/explain-mode.svg" alt="Code explanation interface example" width={1200} height={700} className="h-auto w-full rounded-lg border border-[#1C1C1E]" />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Risk Insights Preview</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Image src="/images/risk-insights.svg" alt="Risk detection insights example" width={1200} height={700} className="h-auto w-full rounded-lg border border-[#1C1C1E]" />
-          </CardContent>
-        </Card>
-      </section>
-
-      <section className="container-page mt-2 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <motion.div {...fadeIn}>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <LayoutTemplate size={16} />
-                Codebase Intelligence
-              </CardTitle>
-              <CardDescription>
-                Zerly scans files, imports, dependencies, folder structures, and frameworks to build instant context.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </motion.div>
-        <motion.div {...fadeIn} transition={{ duration: 0.45, delay: 0.08 }}>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base"><Map size={16} />Architecture Maps</CardTitle>
-              <CardDescription>
-                Mermaid-based diagrams reveal Frontend, API, Services, and Database layers at a glance.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </motion.div>
-        <motion.div {...fadeIn} transition={{ duration: 0.45, delay: 0.16 }}>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base"><Route size={16} />Feature Flow Explorer</CardTitle>
-              <CardDescription>
-                Ask natural-language questions like &quot;How does login work?&quot; and trace execution across files.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </motion.div>
-        <motion.div {...fadeIn} transition={{ duration: 0.45, delay: 0.18 }}>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base"><Radar size={16} />Risk Scanner</CardTitle>
-              <CardDescription>
-                Detect fragile modules early using complexity, file size, dependency density, and function length.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </motion.div>
-        <motion.div {...fadeIn} transition={{ duration: 0.45, delay: 0.22 }}>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base"><Sparkles size={16} />AI Code Explanation</CardTitle>
-              <CardDescription>
-                Explain Mode converts selected code into plain-English reasoning with bug and optimization hints.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </motion.div>
-        <motion.div {...fadeIn} transition={{ duration: 0.45, delay: 0.26 }}>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base"><ShieldCheck size={16} />Learning Mode</CardTitle>
-              <CardDescription>
-                Structured onboarding roadmaps help developers learn unfamiliar repositories faster.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </motion.div>
-      </section>
-
-      <section className="container-page mt-12">
-        <Card>
-          <CardHeader>
-            <CardTitle>Where Zerly Works</CardTitle>
-            <CardDescription>Built for modern editor ecosystems and code intelligence workflows.</CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-2 text-sm text-[#CFCFD1] sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex items-center gap-2 rounded-md border border-[#1C1C1E] bg-[#0F0F10] px-3 py-2"><Code2 size={14} />VS Code</div>
-            <div className="flex items-center gap-2 rounded-md border border-[#1C1C1E] bg-[#0F0F10] px-3 py-2"><Boxes size={14} />Cursor</div>
-            <div className="flex items-center gap-2 rounded-md border border-[#1C1C1E] bg-[#0F0F10] px-3 py-2"><Radar size={14} />Windsurf</div>
-            <div className="flex items-center gap-2 rounded-md border border-[#1C1C1E] bg-[#0F0F10] px-3 py-2"><LayoutTemplate size={14} />VSCodium</div>
-          </CardContent>
-        </Card>
-      </section>
-
-      <section className="container-page mt-14">
-        <motion.div {...fadeIn}>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-xl">
-                <TerminalSquare size={18} />
-                Zerly API Platform
-              </CardTitle>
-              <CardDescription>
-                Zerly also provides a developer API: authenticate with GitHub, get a personal key, and call LLM models through Zerly infrastructure.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="mb-3 text-sm text-[#B8B8BA]">All Zerly platform features are powered by <code>zerly/zerlino-32b</code>.</p>
-              <pre className="overflow-x-auto rounded-lg border border-[#1C1C1E] bg-[#0E0E10] p-4 text-xs leading-relaxed text-[#D0D0D2]">
+      {/* API Platform */}
+      <section className="container-page mt-14" id="api">
+        <motion.div {...fadeUp}>
+          <div className="rounded-xl border border-[#1A1A1D] bg-[#0E0E10] p-6 sm:p-8">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1A1A1D] bg-[#161618]">
+                <TerminalSquare size={15} className="text-[#71717A]" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-[#FAFAFA]">Zerly API Platform</p>
+                <p className="text-xs text-[#52525B]">OpenAI-compatible REST API</p>
+              </div>
+            </div>
+            <p className="mb-5 text-sm text-[#71717A]">
+              All Zerly platform features are powered by{" "}
+              <code className="rounded bg-[#161618] px-1.5 py-0.5 text-xs font-mono text-[#A1A1AA]">
+                zerly/zerlino-32b
+              </code>
+              . Use it directly via the API or through the VS Code extension.
+            </p>
+            <pre className="overflow-x-auto rounded-lg border border-[#1A1A1D] bg-[#0A0A0C] p-4 font-mono text-xs leading-6 text-[#A1A1AA]">
 {`curl -X POST https://zerly.tinobritty.me/api/v1/chat/completions \\
   -H "Authorization: Bearer sk_zerly_xxx" \\
   -H "Content-Type: application/json" \\
@@ -193,58 +239,70 @@ export default function Home() {
     "model": "zerly/zerlino-32b",
     "messages": [{"role": "user", "content": "Explain recursion"}]
   }'`}
-              </pre>
-            </CardContent>
-          </Card>
+            </pre>
+          </div>
         </motion.div>
       </section>
 
-      <section className="container-page mt-20" id="extension">
-          <motion.div {...fadeIn}>
-              <div className="rounded-xl border border-[#1C1C1E] bg-[#111111] p-8 text-center sm:p-12">
-                  <h2 className="text-3xl font-semibold">Ready to start?</h2>
-                  <p className="mx-auto mt-4 max-w-lg text-[#9D9D9F]">
-                      Install the Zerly extension and connect your account to analyze your codebase instantly.
-                  </p>
-                  
-                  <div className="mx-auto mt-8 flex max-w-3xl flex-col items-center justify-center gap-8 md:flex-row md:items-start">
-                       <div className="flex flex-col items-center gap-2">
-                           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1C1C1E] text-white font-mono">1</div>
-                           <p className="font-medium text-[#EAEAEA]">Install Extension</p>
-                           <p className="text-sm text-[#88888B]">From VS Code Marketplace</p>
-                       </div>
-                       <div className="hidden h-px w-16 bg-[#2C2C2E] md:mt-6 md:block" />
-                       <div className="flex flex-col items-center gap-2">
-                           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1C1C1E] text-white font-mono">2</div>
-                           <p className="font-medium text-[#EAEAEA]">Connect Account</p>
-                           <p className="text-sm text-[#88888B]">Log in with GitHub</p>
-                       </div>
-                       <div className="hidden h-px w-16 bg-[#2C2C2E] md:mt-6 md:block" />
-                       <div className="flex flex-col items-center gap-2">
-                           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1C1C1E] text-white font-mono">3</div>
-                           <p className="font-medium text-[#EAEAEA]">Start Analyzing</p>
-                           <p className="text-sm text-[#88888B]">Get instant insights</p>
-                       </div>
-                  </div>
+      {/* CTA */}
+      <section className="container-page mt-14" id="extension">
+        <motion.div {...fadeUp}>
+          <div className="overflow-hidden rounded-xl border border-[#1A1A1D] bg-[#0E0E10]">
+            <div className="relative p-8 text-center sm:p-14">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.02] to-transparent" />
+              <h2 className="text-3xl font-bold tracking-tight text-[#FAFAFA] sm:text-4xl">
+                Ready to start?
+              </h2>
+              <p className="mx-auto mt-4 max-w-md text-sm text-[#71717A]">
+                Install the Zerly extension and connect your account to analyze your codebase instantly.
+              </p>
 
-                  <div className="mt-10 flex justify-center gap-4">
-                      <a href="https://marketplace.visualstudio.com/" target="_blank" rel="noreferrer">
-                          <Button size="lg" className="bg-[#EAEAEA] text-black hover:bg-white">
-                              Install Extension
-                          </Button>
-                      </a>
-                      <Link href="/connect">
-                         <Button size="lg" variant="outline" className="border-[#1C1C1E] text-[#EAEAEA] hover:bg-[#1C1C1E]">
-                             Connect Account
-                         </Button>
-                      </Link>
+              <div className="mx-auto mt-10 flex max-w-2xl justify-center gap-10">
+                {[
+                  { step: "1", title: "Install Extension", sub: "From VS Code Marketplace" },
+                  { step: "2", title: "Connect Account", sub: "Log in with GitHub" },
+                  { step: "3", title: "Start Analyzing", sub: "Get instant insights" },
+                ].map((item, i) => (
+                  <div key={i} className="flex flex-col items-center gap-2">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#1A1A1D] bg-[#161618] font-mono text-sm font-semibold text-[#A1A1AA]">
+                      {item.step}
+                    </div>
+                    <p className="text-sm font-medium text-[#FAFAFA]">{item.title}</p>
+                    <p className="text-xs text-[#52525B]">{item.sub}</p>
                   </div>
+                ))}
               </div>
-          </motion.div>
+
+              <div className="mt-10 flex flex-wrap justify-center gap-3">
+                <a href="https://marketplace.visualstudio.com/" target="_blank" rel="noreferrer">
+                  <Button className="h-10 gap-2 rounded-lg bg-white px-6 text-sm font-semibold text-black hover:bg-zinc-100">
+                    Install Extension
+                  </Button>
+                </a>
+                <Link href="/connect">
+                  <Button
+                    variant="outline"
+                    className="h-10 gap-2 rounded-lg border-[#1E1E21] px-6 text-sm text-[#A1A1AA] hover:border-[#2E2E31] hover:bg-[#111113] hover:text-[#FAFAFA]"
+                  >
+                    Connect Account
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </section>
 
-      <footer className="container-page mt-20 border-t border-[#1C1C1E] py-8 text-xs text-[#88888B]">
-        Built by Zerly AI for trustworthy developer workflows: security-first key handling, auditable proxying, and clean tooling UX.
+      {/* Footer */}
+      <footer className="container-page mt-20 flex flex-col items-start gap-1 border-t border-[#1A1A1D] pt-8">
+        <p className="text-xs text-[#3F3F46]">
+          © {new Date().getFullYear()} Zerly AI. Security-first key handling, auditable proxying, and clean tooling UX.
+        </p>
+        <div className="flex gap-4 text-xs text-[#3F3F46]">
+          <Link href="/docs" className="hover:text-[#71717A]">Docs</Link>
+          <Link href="/dashboard" className="hover:text-[#71717A]">Dashboard</Link>
+          <a href="https://github.com/brittytino/zerly" target="_blank" rel="noreferrer" className="hover:text-[#71717A]">GitHub</a>
+        </div>
       </footer>
     </main>
   );
