@@ -294,14 +294,54 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="container-page mt-20 flex flex-col items-start gap-1 border-t border-[#1A1A1D] pt-8">
-        <p className="text-xs text-[#3F3F46]">
-          © {new Date().getFullYear()} Zerly AI. Security-first key handling, auditable proxying, and clean tooling UX.
-        </p>
-        <div className="flex gap-4 text-xs text-[#3F3F46]">
-          <Link href="/docs" className="hover:text-[#71717A]">Docs</Link>
-          <Link href="/dashboard" className="hover:text-[#71717A]">Dashboard</Link>
-          <a href="https://github.com/brittytino/zerly" target="_blank" rel="noreferrer" className="hover:text-[#71717A]">GitHub</a>
+      <footer className="mt-24 border-t border-[#1A1A1D]">
+        <div className="container-page py-12">
+          <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+            {/* Brand */}
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/logo.png" alt="Zerly" className="h-6 w-6 rounded-sm" />
+                <span className="text-sm font-bold tracking-tight text-[#FAFAFA]">Zerly</span>
+              </div>
+              <p className="max-w-xs text-xs leading-relaxed text-[#3F3F46]">
+                Secure, rate-limited AI gateway powering the Zerly VS Code extension with instant codebase intelligence.
+              </p>
+            </div>
+
+            {/* Links */}
+            <div className="flex gap-12">
+              <div className="flex flex-col gap-2">
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#27272A]">Platform</p>
+                <Link href="/" className="text-xs text-[#3F3F46] transition-colors hover:text-[#71717A]">Product</Link>
+                <Link href="/dashboard" className="text-xs text-[#3F3F46] transition-colors hover:text-[#71717A]">Dashboard</Link>
+                <Link href="/connect" className="text-xs text-[#3F3F46] transition-colors hover:text-[#71717A]">Connect</Link>
+              </div>
+              <div className="flex flex-col gap-2">
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#27272A]">Developers</p>
+                <Link href="/docs" className="text-xs text-[#3F3F46] transition-colors hover:text-[#71717A]">Documentation</Link>
+                <Link href="/docs#api-usage" className="text-xs text-[#3F3F46] transition-colors hover:text-[#71717A]">API Reference</Link>
+                <a
+                  href="https://github.com/brittytino/zerly"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs text-[#3F3F46] transition-colors hover:text-[#71717A]"
+                >
+                  GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom bar */}
+          <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-[#1A1A1D] pt-6 sm:flex-row sm:items-center">
+            <p className="text-xs text-[#27272A]">
+              © {new Date().getFullYear()} Zerly AI. All rights reserved.
+            </p>
+            <p className="text-xs text-[#27272A]">
+              Built for trustworthy developer workflows.
+            </p>
+          </div>
         </div>
       </footer>
     </main>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { auth } from "@/auth";
 import { buttonVariants } from "@/components/ui/button";
@@ -21,6 +22,14 @@ export async function SiteNavbar() {
         {/* Left: Logo + Nav */}
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2">
+            <Image
+              src="/images/logo.png"
+              alt="Zerly"
+              width={28}
+              height={28}
+              className="rounded-sm"
+              priority
+            />
             <span className="text-base font-bold tracking-tight text-[#FAFAFA]">Zerly</span>
           </Link>
           <nav className="hidden items-center gap-0.5 md:flex">

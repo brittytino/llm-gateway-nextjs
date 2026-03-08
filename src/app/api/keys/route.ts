@@ -39,23 +39,30 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
 
-  const { rawKey, keyHash } = createApiKey();
+  try {
+    const { rawKey, keyHash } = createApiKey();
 
-  await db.apiKey.upsert({
-    where: { userId: session.user.id },
-    create: {
-      userId: session.user.id,
-      keyHash,
-    },
-    update: {
-      keyHash,
-      createdAt: new Date(),
-      requests: 0,
-    },
-  });
+    await db.apiKey.upsert({
+      where: { userId: session.user.id },
+      create: {
+        userId: session.user.id,
+        keyHash,
+      },
+      update: {
+        keyHash,
+        requests: 0,
+      },
+    });
 
-  return NextResponse.json({
-    apiKey: rawKey,
-    maskedKey: maskApiKey(rawKey),
-  });
+    return NextResponse.json({
+      apiKey: rawKey,
+      maskedKey: maskApiKey(rawKey),
+    });
+  } catch (err) {
+    console.error("[api/keys] upsert failed:", err);
+    return NextResponse.json(
+      { error: "Failed to generate API key. Please try again." },
+      { status: 500 },
+    );
+  }
 }

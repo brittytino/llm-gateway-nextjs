@@ -16,9 +16,13 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://zerly.tinobritty.me"),
-  title: "Zerly LLM Gateway",
+  title: "Zerly – AI Code Intelligence",
   description:
     "Zerly AI-powered developer tooling: secure, rate-limited LLM gateway access for developers.",
+  icons: {
+    icon: "/images/logo.png",
+    apple: "/images/logo.png",
+  },
 };
 
 export default function RootLayout({
