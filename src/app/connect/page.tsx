@@ -40,7 +40,7 @@ export default async function ConnectPage() {
           </div>
           <CardTitle className="text-xl font-semibold">Connect Zerly Account</CardTitle>
           <CardDescription className="text-[#98989B]">
-            Link your account to the VS Code extension.
+            Direct browser-to-extension auth with automatic key handoff.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">

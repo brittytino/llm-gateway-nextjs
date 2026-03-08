@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, ArrowRight, Copy, CheckCircle2 } from "lucide-react";
 
@@ -16,21 +16,45 @@ export function ConnectFlow({ existingKey, initialError }: ConnectFlowProps) {
   const [isOpeningEditor, setIsOpeningEditor] = useState(false);
   const [launchAttempted, setLaunchAttempted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [requestedAutoKey, setRequestedAutoKey] = useState(false);
+
+  const query = useMemo(() => {
+    if (typeof window === "undefined") return new URLSearchParams();
+    return new URLSearchParams(window.location.search);
+  }, []);
 
   const extensionId = useMemo(() => {
-    if (typeof window === "undefined") return "tinobritty.zerly";
-
-    const params = new URLSearchParams(window.location.search);
-    const fromQuery = params.get("extensionId") ?? params.get("ext");
+    const fromQuery = query.get("extensionId") ?? query.get("ext");
 
     if (!fromQuery) return "tinobritty.zerly";
     // Keep protocol path safe and deterministic.
     return fromQuery.replace(/[^a-z0-9.-]/gi, "").toLowerCase() || "tinobritty.zerly";
-  }, []);
+  }, [query]);
 
-  const deepLink = key
-    ? `vscode://${extensionId}/auth?key=${encodeURIComponent(key)}`
-    : null;
+  const autoConnect = useMemo(() => {
+    const raw = (query.get("autoConnect") ?? query.get("autoconnect") ?? "").toLowerCase();
+    return raw === "1" || raw === "true" || raw === "yes";
+  }, [query]);
+
+  const setupProviders = useMemo(() => {
+    const raw = (query.get("setupProviders") ?? query.get("providers") ?? "").toLowerCase();
+    return raw === "1" || raw === "true" || raw === "yes";
+  }, [query]);
+
+  const deepLink = useMemo(() => {
+    if (!key) return null;
+
+    const params = new URLSearchParams({
+      key,
+      source: "web",
+      provider: "zerly",
+    });
+
+    if (autoConnect) params.set("mode", "auto");
+    if (setupProviders) params.set("setupProviders", "1");
+
+    return `vscode://${extensionId}/auth?${params.toString()}`;
+  }, [key, extensionId, autoConnect, setupProviders]);
 
   const triggerOpenVSCode = () => {
     if (!deepLink || typeof window === "undefined") return;
@@ -51,6 +75,45 @@ export function ConnectFlow({ existingKey, initialError }: ConnectFlowProps) {
     if (!deepLink || launchAttempted) return;
     triggerOpenVSCode();
   }, [deepLink, launchAttempted]);
+
+  const onRotate = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/keys", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "rotate" }),
+        cache: "no-store",
+      });
+
+      const data: { apiKey?: string; error?: string } = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setError(data.error ?? "Failed to generate API key. Please try again.");
+        return;
+      }
+
+      if (data.apiKey) {
+        setKey(data.apiKey);
+        return;
+      }
+
+      setError("API key was not returned. Please try again.");
+    } catch (e) {
+      console.error("[connect-flow] failed to rotate key:", e);
+      setError("Failed to rotate key. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!autoConnect || key || loading || requestedAutoKey) return;
+    setRequestedAutoKey(true);
+    void onRotate();
+  }, [autoConnect, key, loading, requestedAutoKey, onRotate]);
 
   const onCopyKey = async () => {
     if (!key) return;
@@ -107,39 +170,6 @@ export function ConnectFlow({ existingKey, initialError }: ConnectFlowProps) {
     );
   }
 
-  // If existing key but we don't have the raw value (security), ask to rotate
-  const onRotate = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const res = await fetch("/api/keys", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "rotate" }),
-      });
-
-      const data: { apiKey?: string; error?: string } = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        setError(data.error ?? "Failed to generate API key. Please try again.");
-        return;
-      }
-
-      if (data.apiKey) {
-        setKey(data.apiKey);
-        return;
-      }
-
-      setError("API key was not returned. Please try again.");
-    } catch (e) {
-      console.error("[connect-flow] failed to rotate key:", e);
-      setError("Failed to rotate key. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="space-y-6">
       {error ? (
@@ -153,13 +183,24 @@ export function ConnectFlow({ existingKey, initialError }: ConnectFlowProps) {
           <AlertTriangle className="h-5 w-5 text-orange-500 shrink-0" />
           <div className="space-y-1">
             <p className="text-sm font-medium text-orange-500">
-              {existingKey ? "Active Key Exists" : "Generate Your First API Key"}
+              {autoConnect
+                ? "Auto-Connect In Progress"
+                : existingKey
+                  ? "Active Key Exists"
+                  : "Generate Your First API Key"}
             </p>
             <p className="text-xs text-[#98989B]">
-              {existingKey
+              {autoConnect
+                ? "We will generate a fresh key and connect your signed-in browser session to VS Code automatically."
+                : existingKey
                 ? "You already have an active API key, but for security we cannot show it again. Generate a fresh key to connect this extension now."
                 : "No API key was found for your account yet. Generate one now and connect it to the extension."}
             </p>
+            {setupProviders ? (
+              <p className="text-xs text-[#7F7F86]">
+                After extension auth, you can add your own provider keys (OpenAI, Anthropic, Gemini) inside extension settings.
+              </p>
+            ) : null}
           </div>
         </div>
       </div>
@@ -169,11 +210,19 @@ export function ConnectFlow({ existingKey, initialError }: ConnectFlowProps) {
         disabled={loading}
         className="w-full bg-[#EAEAEA] text-black hover:bg-white"
       >
-        {loading ? "Generating..." : existingKey ? "Generate New Key & Connect" : "Generate Key & Connect"}
+        {loading
+          ? "Generating..."
+          : autoConnect
+            ? "Retry Auto-Connect"
+            : existingKey
+              ? "Generate New Key & Connect"
+              : "Generate Key & Connect"}
       </Button>
       
       <p className="text-center text-xs text-[#555557]">
-        {existingKey
+        {autoConnect
+          ? "No copy/paste needed. We automatically launch VS Code after key issuance."
+          : existingKey
           ? "Warning: This will invalidate your previous key."
           : "Your key is shown once. Save it in a secure place if needed."}
       </p>

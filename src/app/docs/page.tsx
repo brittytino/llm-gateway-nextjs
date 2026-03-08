@@ -135,7 +135,10 @@ export default function DocsPage() {
               </li>
             </ol>
             <p>
-              If your extension uses a different extension ID, append <Code>?extensionId=publisher.extension</Code> to the connect URL so the browser opens the correct VS Code protocol target.
+              Recommended production flow from extension: open <Code>https://zerly.tinobritty.me/connect?autoConnect=1&amp;extensionId=publisher.extension&amp;setupProviders=1</Code> after sign-in to enable zero copy/paste auth and immediate handoff.
+            </p>
+            <p>
+              If your extension uses a different extension ID, pass <Code>extensionId</Code> so the browser opens the correct VS Code protocol target.
             </p>
             <p>
               Alternatively, visit the{" "}
