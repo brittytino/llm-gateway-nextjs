@@ -6,6 +6,14 @@ import { applyRateLimit } from "@/lib/rateLimit";
 import { forwardToOpenRouter } from "@/lib/openrouter";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+  Pragma: "no-cache",
+  Expires: "0",
+};
 
 /** Public model name shown to clients — real upstream models are never exposed. */
 const PUBLIC_MODEL = "zerly/zerlino-32b";
@@ -31,13 +39,16 @@ export async function POST(request: Request) {
   if (!token) {
     return NextResponse.json(
       { error: "Missing or invalid Authorization header" },
-      { status: 401 },
+      { status: 401, headers: NO_STORE_HEADERS },
     );
   }
 
   const isValidKeyFormat = /^sk_(zerly|llm)_[a-f0-9]{8,}$/i.test(token);
   if (!isValidKeyFormat) {
-    return NextResponse.json({ error: "Invalid API key format" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Invalid API key format" },
+      { status: 401, headers: NO_STORE_HEADERS },
+    );
   }
 
   const keyHash = hashApiKey(token);
@@ -50,14 +61,14 @@ export async function POST(request: Request) {
     .catch(() => null);
 
   if (!apiKey) {
-    return NextResponse.json({ error: "Invalid API key" }, { status: 401 });
+    return NextResponse.json({ error: "Invalid API key" }, { status: 401, headers: NO_STORE_HEADERS });
   }
 
   const payload = await request.json().catch(() => null);
   const parsed = bodySchema.safeParse(payload);
 
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400, headers: NO_STORE_HEADERS });
   }
 
   const rate = await applyRateLimit(apiKey.userId);
@@ -74,6 +85,7 @@ export async function POST(request: Request) {
       {
         status: 429,
         headers: {
+          ...NO_STORE_HEADERS,
           "X-RateLimit-Remaining-Minute": String(rate.minuteRemaining),
           "X-RateLimit-Remaining-Day": String(rate.dayRemaining),
         },
@@ -96,10 +108,13 @@ export async function POST(request: Request) {
     ));
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
-      return NextResponse.json({ error: "Upstream request timed out" }, { status: 504 });
+      return NextResponse.json(
+        { error: "Upstream request timed out" },
+        { status: 504, headers: NO_STORE_HEADERS },
+      );
     }
     console.error("[route] All upstream models failed:", error);
-    return NextResponse.json({ error: "Service unavailable" }, { status: 502 });
+    return NextResponse.json({ error: "Service unavailable" }, { status: 502, headers: NO_STORE_HEADERS });
   }
 
   if (!upstreamResponse.ok) {
@@ -109,10 +124,10 @@ export async function POST(request: Request) {
     if (upstreamResponse.status === 429) {
       return NextResponse.json(
         { error: "System is busy, please try again later" },
-        { status: 429 },
+        { status: 429, headers: NO_STORE_HEADERS },
       );
     }
-    return NextResponse.json({ error: "Upstream service error" }, { status: 502 });
+    return NextResponse.json({ error: "Upstream service error" }, { status: 502, headers: NO_STORE_HEADERS });
   }
 
   const latency = Date.now() - startTime;
@@ -143,6 +158,7 @@ export async function POST(request: Request) {
     return new NextResponse(readable, {
       status: upstreamResponse.status,
       headers: {
+        ...NO_STORE_HEADERS,
         "Content-Type":
           upstreamResponse.headers.get("content-type") ?? "text/event-stream",
         "X-RateLimit-Remaining-Minute": String(rate.minuteRemaining),
@@ -183,6 +199,7 @@ export async function POST(request: Request) {
   return new NextResponse(maskedBody, {
     status: upstreamResponse.status,
     headers: {
+      ...NO_STORE_HEADERS,
       "Content-Type": upstreamResponse.headers.get("content-type") ?? "application/json",
       "X-RateLimit-Remaining-Minute": String(rate.minuteRemaining),
       "X-RateLimit-Remaining-Day": String(rate.dayRemaining),

@@ -3,6 +3,14 @@ import { Redis } from "@upstash/redis";
 import { db } from "@/lib/db";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+  Pragma: "no-cache",
+  Expires: "0",
+};
 
 export async function GET() {
   const startedAt = Date.now();
@@ -48,6 +56,6 @@ export async function GET() {
       latencyMs: Date.now() - startedAt,
       timestamp: new Date().toISOString(),
     },
-    { status: ok ? 200 : 503 },
+    { status: ok ? 200 : 503, headers: NO_STORE_HEADERS },
   );
 }
