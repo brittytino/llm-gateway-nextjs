@@ -51,7 +51,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 Ensure the GitHub OAuth callback URL is set to:
                 <br />
                 <code className="font-mono text-[#52525B]">
-                  https://zerly.tinobritty.me/api/auth/callback/github
+                  https://zerly.tinobritty.in/api/auth/callback/github
                 </code>
               </p>
             </div>
