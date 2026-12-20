@@ -6,7 +6,7 @@ Production-grade open-source LLM gateway built with Next.js 14.
 
 Zerly LLM Gateway allows developers to sign in with GitHub, receive a personal API key, and call a secure proxy endpoint that forwards requests to OpenRouter.
 
-Domain target: `https://zerly.tinobritty.me`
+Domain target: `https://zerly.tinobritty.in`
 
 ## Stack
 
@@ -95,7 +95,7 @@ npm run build
 ## API Example
 
 ```bash
-curl -X POST https://zerly.tinobritty.me/api/v1/chat/completions \
+curl -X POST https://zerly.tinobritty.in/api/v1/chat/completions \
   -H "Authorization: Bearer sk_zerly_xxx" \
   -H "Content-Type: application/json" \
   -d '{
@@ -120,8 +120,8 @@ curl -X POST https://zerly.tinobritty.me/api/v1/chat/completions \
 
 In your GitHub OAuth App settings, configure:
 
-- Homepage URL: `https://zerly.tinobritty.me`
-- Authorization callback URL: `https://zerly.tinobritty.me/api/auth/callback/github`
+- Homepage URL: `https://zerly.tinobritty.in`
+- Authorization callback URL: `https://zerly.tinobritty.in/api/auth/callback/github`
 
 If callback URL does not match exactly, GitHub shows `redirect_uri is not associated with this application`.
 

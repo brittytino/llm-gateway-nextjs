@@ -135,7 +135,7 @@ export default function DocsPage() {
               </li>
             </ol>
             <p>
-              Recommended production flow from extension: open <Code>https://zerly.tinobritty.me/connect?autoConnect=1&amp;extensionId=publisher.extension&amp;setupProviders=1</Code> after sign-in to enable zero copy/paste auth and immediate handoff.
+              Recommended production flow from extension: open <Code>https://zerly.tinobritty.in/connect?autoConnect=1&amp;extensionId=publisher.extension&amp;setupProviders=1</Code> after sign-in to enable zero copy/paste auth and immediate handoff.
             </p>
             <p>
               If your extension uses a different extension ID, pass <Code>extensionId</Code> so the browser opens the correct VS Code protocol target.
@@ -161,13 +161,13 @@ export default function DocsPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-[#3F3F46]">
                 Endpoint
               </p>
-              <Pre>{`POST https://zerly.tinobritty.me/api/v1/chat/completions`}</Pre>
+              <Pre>{`POST https://zerly.tinobritty.in/api/v1/chat/completions`}</Pre>
             </div>
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#3F3F46]">
                 Example Request
               </p>
-              <Pre>{`curl -X POST https://zerly.tinobritty.me/api/v1/chat/completions \\
+              <Pre>{`curl -X POST https://zerly.tinobritty.in/api/v1/chat/completions \\
   -H "Authorization: Bearer sk_zerly_xxx" \\
   -H "Content-Type: application/json" \\
   -d '{

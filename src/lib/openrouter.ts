@@ -39,7 +39,7 @@ async function callModel(
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://zerly.tinobritty.me",
+        "HTTP-Referer": "https://zerly.tinobritty.in",
         "X-Title": "Zerly AI Platform",
       },
       // Strip any model key from the caller; we control model selection here

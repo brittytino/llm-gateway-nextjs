@@ -232,7 +232,7 @@ export default function Home() {
               . Use it directly via the API or through the VS Code extension.
             </p>
             <pre className="overflow-x-auto rounded-lg border border-[#1A1A1D] bg-[#0A0A0C] p-4 font-mono text-xs leading-6 text-[#A1A1AA]">
-{`curl -X POST https://zerly.tinobritty.me/api/v1/chat/completions \\
+{`curl -X POST https://zerly.tinobritty.in/api/v1/chat/completions \\
   -H "Authorization: Bearer sk_zerly_xxx" \\
   -H "Content-Type: application/json" \\
   -d '{
